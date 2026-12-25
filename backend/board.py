@@ -1,4 +1,5 @@
 from backend.pieces import Rook, Knight, Bishop, Queen, King, Pawn
+from backend.move import Move
 
 class Board:
     def __init__(self):
@@ -25,3 +26,25 @@ class Board:
         for row in self.grid:
             lines.append(" ".join(str(p) if p else "." for p in row))
         return "\n".join(lines)
+
+    def pseudo_legal_moves(self, row, col):
+        piece = self.get(row, col)
+        if piece is None or isinstance(piece, Pawn):
+            return []                      
+
+        moves = []
+        max_steps = 7 if piece.slides else 1
+
+        for dr, dc in piece.directions:
+            for k in range(1, max_steps + 1):
+                r, c = row + dr * k, col + dc * k
+                if not self.in_bounds(r, c):
+                    break                  
+                target = self.get(r, c)
+                if target is None:
+                    moves.append(Move((row, col), (r, c)))     
+                else:
+                    if target.color != piece.color:
+                        moves.append(Move((row, col), (r, c), target))  
+                    break                   
+        return moves
