@@ -31,10 +31,8 @@ class Board:
         piece = self.get(row, col)
         if piece is None or isinstance(piece, Pawn):
             return []                      
-
         moves = []
         max_steps = 7 if piece.slides else 1
-
         for dr, dc in piece.directions:
             for k in range(1, max_steps + 1):
                 r, c = row + dr * k, col + dc * k
@@ -47,4 +45,22 @@ class Board:
                     if target.color != piece.color:
                         moves.append(Move((row, col), (r, c), target))  
                     break                   
+        return moves
+
+    def pawn_moves(self, row, col):
+        pawn = self.get(row, col)
+        direction = -1 if pawn.color == "white" else 1
+        moves = []
+        r = row + direction
+        if self.in_bounds(r, col) and self.get(r, col) is None:
+            moves.append(Move((row, col), (r, col)))
+            r2 = row + 2 * direction
+            if (not pawn.has_moved) and self.in_bounds(r2, col) and self.get(r2, col) is None:
+                moves.append(Move((row, col), (r2, col)))
+        for dc in (-1, 1):
+            r, c = row + direction, col + dc
+            if self.in_bounds(r, c):
+                target = self.get(r, c)
+                if target is not None and target.color != pawn.color:
+                    moves.append(Move((row, col), (r, c), target))
         return moves
