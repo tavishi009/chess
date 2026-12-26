@@ -29,8 +29,10 @@ class Board:
 
     def pseudo_legal_moves(self, row, col):
         piece = self.get(row, col)
-        if piece is None or isinstance(piece, Pawn):
-            return []                      
+        if piece is None:
+            return []               
+        if isinstance(piece, Pawn):
+            return self.pawn_moves(row, col)
         moves = []
         max_steps = 7 if piece.slides else 1
         for dr, dc in piece.directions:
@@ -64,3 +66,21 @@ class Board:
                 if target is not None and target.color != pawn.color:
                     moves.append(Move((row, col), (r, c), target))
         return moves
+
+    def apply(self, move):
+        fr, fc = move.from_pos
+        tr, tc = move.to_pos
+        piece = self.get(fr, fc)
+        move.was_first_move = not piece.has_moved   
+        self.grid[tr][tc] = piece
+        self.grid[fr][fc] = None
+        piece.has_moved = True
+
+    def undo(self, move):
+        fr, fc = move.from_pos
+        tr, tc = move.to_pos
+        piece = self.get(tr, tc)
+        self.grid[fr][fc] = piece
+        self.grid[tr][tc] = move.captured           
+        if move.was_first_move:
+            piece.has_moved = False    
