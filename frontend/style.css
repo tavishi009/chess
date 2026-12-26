@@ -1,0 +1,69 @@
+body {
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #2b2b2b;
+  color: #eee;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, 70px);
+  grid-template-rows: repeat(8, 70px);
+  border: 4px solid #555;
+}
+
+.square {
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.light { 
+    background: #f0d9b5; 
+    color: #000; 
+}
+
+.dark  { 
+    background: #b58863; 
+    color: #000; 
+}
+
+.selected { 
+    background: #f6f669 !important; 
+}
+
+.target::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(0, 150, 0, 0.5);
+  position: absolute;
+}
+
+.target.has-piece::after {
+  width: 60px;
+  height: 60px;
+  background: none;
+  border: 5px solid rgba(200, 0, 0, 0.6);
+  box-sizing: border-box;
+}
+
+.controls { 
+    margin-top: 15px; 
+}
+
+button { 
+    padding: 8px 18px; 
+    margin: 0 5px; 
+    font-size: 16px; 
+    cursor: pointer; 
+}
