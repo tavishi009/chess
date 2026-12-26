@@ -1,9 +1,12 @@
 from flask import Flask, jsonify, request, render_template
+import os
 from backend.game import Game
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the chess/ folder
+
 app = Flask(__name__,
-            template_folder="frontend/templates",
-            static_folder="frontend/static")
+            template_folder=os.path.join(BASE_DIR, "frontend", "templates"),
+            static_folder=os.path.join(BASE_DIR, "frontend", "static"))
 
 game = Game()
 
