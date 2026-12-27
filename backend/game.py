@@ -14,15 +14,16 @@ class Game:
             return []
         return rules.legal_moves(self.board, row, col)
 
-    def make_move(self, from_pos, to_pos):
+    def make_move(self, from_pos, to_pos, promotion=None):
+        choice = promotion or "Queen"           
         for m in self.legal_moves_from(*from_pos):
-            if m.to_pos == to_pos:
+            if m.to_pos == to_pos and (m.promotion is None or m.promotion == choice):
                 self.board.apply(m)
-                self.history.append(m)            
+                self.history.append(m)
                 self.turn = "black" if self.turn == "white" else "white"
                 return True
         return False
-
+    
     def undo(self):
         if not self.history:
             return False

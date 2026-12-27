@@ -11,9 +11,31 @@ function clearSelection() {
   targets = [];
 }
 
+function askPromotion(color) {
+  return new Promise((resolve) => {
+    const box = document.getElementById("promo");
+    box.innerHTML = "";
+    for (const type of ["Queen", "Rook", "Bishop", "Knight"]) {
+      const b = document.createElement("button");
+      b.textContent = SYMBOLS[color][type];
+      b.onclick = () => {
+        box.classList.add("hidden");
+        resolve(type);
+      };
+      box.appendChild(b);
+    }
+    box.classList.remove("hidden");
+  });
+}
+
 async function onSquareClick(row, col) {
-  if (selected && targets.some(t => t[0] === row && t[1] === col)) {
-    const result = await postMove(selected, [row, col]);
+    if (selected && targets.some(t => t[0] === row && t[1] === col)) {
+    const piece = state.board[selected[0]][selected[1]];
+    let promotion = null;
+    if (piece.type === "Pawn" && (row === 0 || row === 7)) {
+      promotion = await askPromotion(piece.color);   // wait for the player's choice
+    }
+    const result = await postMove(selected, [row, col], promotion);
     if (result.ok) state = result;
     clearSelection();
     render();

@@ -8,13 +8,13 @@ async function getMoves(row, col) {
   return res.json();   
 }
 
-async function postMove(from, to) {
+async function postMove(from, to, promotion = null) {
   const res = await fetch("/api/move", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to }),
+    body: JSON.stringify({ from, to, promotion }),
   });
-  return res.json();  
+  return res.json();
 }
 
 async function postUndo() {

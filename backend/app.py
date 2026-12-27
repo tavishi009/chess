@@ -1,17 +1,15 @@
-# backend/app.py
 import os
 from flask import Flask, jsonify, request, render_template
 from backend.game import Game
 
-# chess/frontend folder
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 
 app = Flask(
     __name__,
-    template_folder=FRONTEND_DIR,   # index.html is directly in frontend/
-    static_folder=FRONTEND_DIR,     # style.css and js/ are in frontend/ too
-    static_url_path="/static",      # URLs still start with /static/
+    template_folder=FRONTEND_DIR, 
+    static_folder=FRONTEND_DIR,     
+    static_url_path="/static",  
 )
 
 game = Game()
@@ -43,14 +41,14 @@ def get_state():
 def get_moves():
     r = int(request.args["row"])
     c = int(request.args["col"])
-    targets = [list(m.to_pos) for m in game.legal_moves_from(r, c)]
-    return jsonify(targets)
+    targets = {m.to_pos for m in game.legal_moves_from(r, c)}   
+    return jsonify([list(t) for t in targets])
 
 
 @app.route("/api/move", methods=["POST"])
 def post_move():
     data = request.get_json()
-    ok = game.make_move(tuple(data["from"]), tuple(data["to"]))
+    ok = game.make_move(tuple(data["from"]), tuple(data["to"]), data.get("promotion"))
     return jsonify({"ok": ok, **state()})
 
 

@@ -1,6 +1,8 @@
 from backend.pieces import Rook, Knight, Bishop, Queen, King, Pawn
 from backend.move import Move
 
+PROMOTION_CLASSES = {"Queen": Queen, "Rook": Rook, "Bishop": Bishop, "Knight": Knight}
+
 class Board:
     def __init__(self):
         self.grid = [[None for _ in range(8)] for _ in range(8)]
@@ -53,34 +55,52 @@ class Board:
         pawn = self.get(row, col)
         direction = -1 if pawn.color == "white" else 1
         moves = []
+
         r = row + direction
         if self.in_bounds(r, col) and self.get(r, col) is None:
-            moves.append(Move((row, col), (r, col)))
+            self._add_pawn_move(moves, (row, col), (r, col), pawn.color)
+
             r2 = row + 2 * direction
             if (not pawn.has_moved) and self.in_bounds(r2, col) and self.get(r2, col) is None:
-                moves.append(Move((row, col), (r2, col)))
+                self._add_pawn_move(moves, (row, col), (r2, col), pawn.color)
+
         for dc in (-1, 1):
             r, c = row + direction, col + dc
             if self.in_bounds(r, c):
                 target = self.get(r, c)
                 if target is not None and target.color != pawn.color:
-                    moves.append(Move((row, col), (r, c), target))
+                    self._add_pawn_move(moves, (row, col), (r, c), pawn.color, target)
+
         return moves
+
+    def _add_pawn_move(self, moves, frm, to, color, captured=None):
+        last_row = 0 if color == "white" else 7
+        if to[0] == last_row:
+            for name in ("Queen", "Rook", "Bishop", "Knight"):
+                moves.append(Move(frm, to, captured, promotion=name))
+        else:
+            moves.append(Move(frm, to, captured))
 
     def apply(self, move):
         fr, fc = move.from_pos
         tr, tc = move.to_pos
         piece = self.get(fr, fc)
-        move.was_first_move = not piece.has_moved   
-        self.grid[tr][tc] = piece
+        move.original_piece = piece
+        move.was_first_move = not piece.has_moved
+        if move.promotion:
+            new_piece = PROMOTION_CLASSES[move.promotion](piece.color)
+            new_piece.has_moved = True
+            self.grid[tr][tc] = new_piece
+        else:
+            self.grid[tr][tc] = piece
         self.grid[fr][fc] = None
         piece.has_moved = True
 
     def undo(self, move):
         fr, fc = move.from_pos
         tr, tc = move.to_pos
-        piece = self.get(tr, tc)
+        piece = move.original_piece             
         self.grid[fr][fc] = piece
-        self.grid[tr][tc] = move.captured           
+        self.grid[tr][tc] = move.captured
         if move.was_first_move:
-            piece.has_moved = False    
+            piece.has_moved = False
